@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@400;500&family=Gloock&family=Golos+Text:wght@400..600&family=Oranienbaum&family=Playfair+Display:wght@600;700&family=Prata&family=Sofia+Sans+Extra+Condensed:wght@500..800&display=swap">
-<link rel="stylesheet" href="styles.css?v=1d1cf22d">
+<link rel="stylesheet" href="styles.css?v=07d6129e">
 <link rel="stylesheet" href="themes.css?v=b8e073dc" id="themeStyle">
 <script src="themes.js?v=3c111165"></script>
 </head>
@@ -75,6 +75,7 @@
       <fieldset class="group">
         <legend>Мои отметки</legend>
         <label class="switch"><input type="checkbox" id="hideSeen"><span>Скрыть просмотренное</span></label>
+        <label class="switch"><input type="checkbox" id="onlySeen"><span>Только просмотренное</span></label>
         <label class="switch"><input type="checkbox" id="onlyWant"><span>Только «Хочу посмотреть»</span></label>
         <p class="marks-count" id="marksCount"></p>
       </fieldset>
@@ -148,6 +149,7 @@
       </div>
       <div class="active" id="active"></div>
     </header>
+    <p class="rest" id="rest" hidden><span></span><button class="link-btn" data-all-marked>Показать все</button></p>
     <div class="list" id="list"></div>
     <div id="sentinel"></div>
   </main>
@@ -190,6 +192,6 @@
 <script src="beetle.js?v=2431af79"></script>
 <script src="smoke.js?v=063fd5f4"></script>
 <script src="data.js?v=7e7e51d6"></script>
-<script src="app.js?v=53c7492a"></script>
+<script src="app.js?v=91ab0f56"></script>
 </body>
 </html>

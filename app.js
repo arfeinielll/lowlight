@@ -27,7 +27,7 @@ const COUNTRY_ORDER = [
 /* ---------- state ---------- */
 
 const DEFAULTS = {
-  type: "all", hideSeen: false, onlyWant: false,
+  type: "all", hideSeen: false, onlySeen: false, onlyWant: false,
   gIn: [], gEx: [], gMode: "any", cIn: [], cEx: [],
   y1: null, y2: null, // first and last year, both set or both empty
   v1: 3, v2: VOTES.length - 1, r1: 1, r2: 10,
@@ -106,12 +106,14 @@ function common(a, b) {
   return false;
 }
 
+const onlyMark = () => S.onlySeen ? "seen" : S.onlyWant ? "want" : null; // the list shows only films with this mark
+
 function select() {
-  const min = VOTES[S.v1], max = VOTES[S.v2];
+  const min = VOTES[S.v1], max = VOTES[S.v2], only = onlyMark();
   return ordered().filter((f) => {
     if (S.type !== "all" && f.type !== S.type) return false;
     if (S.hideSeen && marks[f.id] === "seen") return false;
-    if (S.onlyWant && marks[f.id] !== "want") return false;
+    if (only && marks[f.id] !== only) return false;
     if (f.votes < min || f.votes > max || f.rating < S.r1 || f.rating > S.r2) return false;
     if (S.y1 && (f.year < S.y1 || f.year > S.y2)) return false;
     if (common(S.gEx, f.genres) || common(S.cEx, f.countries)) return false;
@@ -172,19 +174,35 @@ const cardHtml = (f) => `
 
 function renderMore(count = PAGE) {
   if (rendered >= shown.length) return;
-  $("list").insertAdjacentHTML("beforeend", shown.slice(rendered, rendered + count).map(cardHtml).join(""));
-  rendered = Math.min(rendered + count, shown.length);
+  const next = shown.slice(rendered, rendered + count);
+  $("list").insertAdjacentHTML("beforeend", next.map(cardHtml).join(""));
+  rendered += next.length;
   if (openId) markOpen();
+  if (phone.matches && next.some((f) => f.id === openId)) showText(openId); // the open card was drawn anew, without its text
 }
 const fill = () => {
   while (rendered < shown.length && $("sentinel").getBoundingClientRect().top < innerHeight + AHEAD) renderMore();
 };
 
+// Marked films can be hidden by the other filters, first of all by the number of votes. Without a word about it they would seem lost.
+function drawRest() {
+  const only = onlyMark();
+  const all = only ? Object.keys(marks).filter((id) => marks[id] === only && films.has(id)).length : 0;
+  const n = all - shown.length;
+  $("rest").hidden = !only || !n;
+  $("rest").firstElementChild.textContent = `Другие фильтры скрывают ${shown.length ? "ещё " : ""}${num(n)} ${plural(n, "отметку", "отметки", "отметок")}.`;
+  return all;
+}
+
 function render() {
   shown = select();
   rendered = 0;
+  const marked = drawRest();
   $("list").innerHTML = "";
   if (shown.length) { renderMore(FIRST); fill(); }
+  else if (onlyMark() && !marked) $("list").innerHTML = `
+    <div class="empty"><h2>Здесь пока пусто</h2>
+    <p>Отмечай фильмы кнопкой «${S.onlySeen ? "Смотрел" : "Хочу посмотреть"}», и они появятся в этом списке.</p></div>`;
   else $("list").innerHTML = `
     <div class="empty"><h2>Ничего не нашлось</h2>
     <p>Под такие условия не подходит ни один фильм. Убери часть фильтров сверху или начни заново.</p>
@@ -288,7 +306,7 @@ function drawMarks(ids) {
     el.classList.toggle("seen", marks[id] === "seen" && el.classList.contains("card"));
     el.querySelectorAll("[data-mark]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mark === marks[id]));
   });
-  if (S.hideSeen || S.onlyWant) {
+  if (S.hideSeen || onlyMark()) {
     const y = scrollY, count = rendered;
     render();
     while (rendered < count && rendered < shown.length) renderMore();
@@ -469,6 +487,7 @@ function sync() {
   document.querySelectorAll("[data-seg]").forEach((seg) =>
     seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", S[seg.dataset.seg] === b.dataset.v)));
   $("hideSeen").checked = S.hideSeen;
+  $("onlySeen").checked = S.onlySeen;
   $("onlyWant").checked = S.onlyWant;
   $("gModeRow").hidden = S.gIn.length < 2;
 
@@ -517,6 +536,7 @@ function sync() {
   if (S.v1 !== 0 || S.v2 !== VOTES.length - 1) add("", `Оценок ${votesEnds().join(" ")}`, () => { S.v1 = 0; S.v2 = VOTES.length - 1; });
   if (S.r1 !== 1 || S.r2 !== 10) add("", `Рейтинг ${ratingEnds().join(" ")}`, () => { S.r1 = 1; S.r2 = 10; });
   if (S.hideSeen) add("", "Без просмотренного", () => { S.hideSeen = false; });
+  if (S.onlySeen) add("", "Только просмотренное", () => { S.onlySeen = false; });
   if (S.onlyWant) add("", "Хочу посмотреть", () => { S.onlyWant = false; });
   $("active").innerHTML = tokens.map((t, i) =>
     `<button class="token ${t.cls}" data-token="${i}" title="Убрать">${esc(t.label)}</button>`).join("")
@@ -538,6 +558,12 @@ function changed({ toTop = true } = {}) {
 
 function reset() {
   S = { ...structuredClone(DEFAULTS), sort: S.sort, type: S.type };
+  changed();
+}
+
+// Every film with the chosen mark: the other filters are taken off, the kind of marks and the order stay.
+function showAllMarked() {
+  S = { ...structuredClone(DEFAULTS), v1: 0, sort: S.sort, onlySeen: S.onlySeen, onlyWant: S.onlyWant };
   changed();
 }
 
@@ -570,6 +596,7 @@ document.addEventListener("click", (e) => {
   }
   if (t.dataset.token) { sync.tokens[t.dataset.token].undo(); return changed(); }
   if ("reset" in t.dataset) return reset();
+  if ("allMarked" in t.dataset) return showAllMarked();
   if ("close" in t.dataset) return close();
   if ("retry" in t.dataset) return start();
   if ("newKey" in t.dataset) return gate("Form");
@@ -595,7 +622,12 @@ document.addEventListener("keydown", (e) => {
   if ($("filters").classList.contains("show")) showFilters(false); else close();
 });
 
-for (const id of ["hideSeen", "onlyWant"]) $(id).onchange = (e) => { S[id] = e.target.checked; changed(); };
+// "Only watched" contradicts the other two, so turning one on turns the opposite off.
+for (const id of ["hideSeen", "onlySeen", "onlyWant"]) $(id).onchange = (e) => {
+  S[id] = e.target.checked;
+  if (S[id]) for (const other of id === "onlySeen" ? ["hideSeen", "onlyWant"] : ["onlySeen"]) S[other] = false;
+  changed();
+};
 let frame;
 for (const id of ["v1", "v2", "r1", "r2"]) $(id).oninput = (e) => {
   // The two thumbs never cross.

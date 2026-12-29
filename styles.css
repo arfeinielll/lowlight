@@ -259,6 +259,8 @@ legend + * { clear: both; }
 
 .more { display: none; }
 
+.rest { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; margin: 10px 0 6px; color: var(--muted); font-size: 14px; }
+.rest .link-btn { color: var(--text); }
 .empty { padding: 72px 0; max-width: 420px; }
 .empty h2 { margin: 0 0 8px; font: 700 calc(24px * var(--abc))/1 var(--display); }
 .empty p { margin: 0 0 20px; color: var(--muted); }
