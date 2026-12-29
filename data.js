@@ -29,12 +29,14 @@ const Base = (() => {
 
   async function request(path, token, headers = {}) {
     let res;
+    const stop = new AbortController(), wait = setTimeout(() => stop.abort(), 20000); // only until GitHub starts to answer
     try {
       res = await fetch(API + path, {
         cache: "no-store",
+        signal: stop.signal,
         headers: { Accept: "application/vnd.github.raw+json", Authorization: `Bearer ${token}`, ...headers },
       });
-    } catch { throw new BaseError("offline"); }
+    } catch { throw new BaseError("offline"); } finally { clearTimeout(wait); }
     if (res.ok || res.status === 304) return res;
     // GitHub answers 403 both to a key without the right and to too many requests.
     if (res.status === 403 && /not accessible/i.test(await res.text().catch(() => ""))) throw new BaseError("repo");
@@ -50,6 +52,8 @@ const Base = (() => {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
+  // A damaged storage may never answer at all. Without the limit the site would wait for it forever.
+  const limited = (promise) => Promise.race([promise, new Promise((_, reject) => setTimeout(reject, 4000, new Error("storage is silent")))]);
   let opened;
   async function store(mode, action) {
     try {
@@ -57,11 +61,10 @@ const Base = (() => {
         // The old name of the site. It is not shown anywhere, and a new one would leave a lost copy in the browser.
         const req = indexedDB.open("navigator", 1);
         req.onupgradeneeded = () => req.result.createObjectStore("files");
-        // A damaged storage may never answer at all. Without the limit the site would wait for it forever.
-        const limit = new Promise((_, reject) => setTimeout(reject, 3000, new Error("storage is silent")));
-        return Promise.race([done(req), limit]);
+        return limited(done(req));
       })();
-      return await done(action((await opened).transaction("files", mode).objectStore("files")));
+      const db = await opened;
+      return await limited(done(action(db.transaction("files", mode).objectStore("files"))));
     } catch { return undefined; } // private mode or a full disk: work without the copy
   }
   const readCopy = (name) => store("readonly", (s) => s.get(name));
@@ -148,6 +151,7 @@ const Base = (() => {
       parts.clear();
       await store("readwrite", (s) => s.clear());
     },
+    dropCopy() { tag = null; }, // the next download does not rely on the copy
     saved, fresh, text,
   };
 })();

@@ -39,3 +39,14 @@
   // Another tab of the site has changed the theme.
   addEventListener("storage", (e) => { if (e.key === "theme") apply(e.newValue); });
 }
+
+// The page says "Открываю базу" from the start. If a script breaks before the site is on screen, that line would stay forever.
+{
+  const broken = (e) => {
+    if (e.type === "error" && e.target !== window && e.target.tagName !== "SCRIPT") return; // a picture that did not load
+    if (!document.getElementById("layout")?.hidden || document.getElementById("gateLoad").hidden) return;
+    document.getElementById("gateStatus").textContent = "Сайт не запустился. Обнови страницу. Если не поможет, попробуй через десять минут.";
+  };
+  addEventListener("error", broken, true);
+  addEventListener("unhandledrejection", broken);
+}

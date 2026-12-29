@@ -649,14 +649,16 @@ async function start() {
   $("gateStatus").textContent = "Открываю базу";
   $("gateLine").style.transform = "scaleX(0)";
   gate("Load");
-  const saved = await Base.saved();
-  if (saved) show(saved);
+  let saved = await Base.saved();
+  // A damaged copy must not stop the site: a new one is downloaded instead.
+  try { if (saved) show(saved); } catch (error) { console.error(error); saved = null; Base.dropCopy(); gate("Load"); }
   try {
     // A newer base replaces the saved one only while nothing is being read or chosen.
     const idle = () => !saved || (!openId && scrollY === 0 && !document.querySelector(":popover-open, .filters.show"));
     const data = await Base.fresh(saved ? null : progress, idle);
     if (data && Base.access) show(data);
   } catch (error) {
+    if (!error.reason) console.error(error);
     const reason = REASONS[error.reason] ?? REASONS.github;
     if (!saved) {
       $("gateReason").textContent = reason;
