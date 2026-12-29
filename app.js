@@ -737,6 +737,18 @@ new IntersectionObserver((entries) => { if (entries[0].isIntersecting) fill(); }
 // keeps it near all the time, and the list stopped growing. So every scroll checks it too.
 addEventListener("scroll", () => { if (!$("layout").hidden) fill(); }, { passive: true });
 
+// "Наверх" appears after a screen and a half. On a phone it would lie over the buttons of the cards, so there only while scrolling back.
+let lastY = 0;
+addEventListener("scroll", () => {
+  const up = scrollY < lastY, far = scrollY > innerHeight * 1.5;
+  if (!phone.matches || !far || Math.abs(scrollY - lastY) > 4) $("toTop").classList.toggle("show", far && (up || !phone.matches));
+  lastY = scrollY;
+}, { passive: true });
+$("toTop").onclick = () => {
+  if (scrollY > innerHeight * 2) scrollTo(0, innerHeight * 2); // the long way at once, only the end of it is smooth
+  scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+};
+
 /* ---------- start ---------- */
 
 // One of the three screens shown instead of the site: Load, Form or Fail. Without a name the site itself is shown.

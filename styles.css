@@ -261,6 +261,11 @@ legend + * { clear: both; }
 
 .rest { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; margin: 10px 0 6px; color: var(--muted); font-size: 14px; }
 .rest .link-btn { color: var(--text); }
+/* Belongs to the list, so it moves aside together with it when the panel opens. Stands in the empty margin, away from the ratings. */
+.to-top { position: sticky; bottom: 24px; z-index: 4; display: grid; place-items: center; width: 46px; height: 46px; margin: -46px -28px 0 auto; border-radius: 50%; background: var(--raise-2); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 8px 28px #000a; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .2s, transform .2s var(--ease), visibility .2s, background .15s; }
+.to-top.show { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { background: var(--line); }
+.to-top svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .empty { padding: 72px 0; max-width: 420px; }
 .empty h2 { margin: 0 0 8px; font: 700 calc(24px * var(--abc))/1 var(--display); }
 .empty p { margin: 0 0 20px; color: var(--muted); }
@@ -369,6 +374,7 @@ legend + * { clear: both; }
   .only-mobile { display: inline-flex; align-items: center; justify-content: center; }
   .panel { display: none; }
   .main { padding: 0 16px 48px; }
+  .to-top { margin-right: 0; }
 
   .filters { position: fixed; inset: 0; z-index: 30; height: auto; background: var(--bg); border: 0; transform: translateY(100%); visibility: hidden; transition: transform .32s var(--ease), visibility .32s; }
   .filters.show { transform: none; visibility: visible; }
