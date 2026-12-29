@@ -42,7 +42,14 @@ function write(key, value) {
 }
 
 let S = { ...structuredClone(DEFAULTS), ...read("filters.v2", {}) };
-const marks = Marks.view; // imdb id -> "seen" | "want"
+const marks = {}; // imdb id -> "seen" | "want", kept only in this browser
+function readMarks() {
+  for (const id of Object.keys(marks)) delete marks[id];
+  Object.assign(marks, read("marks", {}));
+  // For a few hours on 29.12.2026 the marks were kept in another form, [value, time], and "" meant a removed one.
+  for (const [id, [value]] of Object.entries(read("marks.v2", {}))) if (value) marks[id] = value; else delete marks[id];
+}
+readMarks();
 let FILMS = []; // the most voted first
 let byRating = null; // the same films in the other order, made when it is first needed
 let films = new Map(); // imdb id -> film
@@ -208,7 +215,6 @@ const REASONS = {
   key: "GitHub больше не принимает этот ключ. Возможно, он удалён или закончился его срок.",
   repo: "Ключ подошёл, но репозиторий lowlight-db он не открывает. В настройках ключа, в «Repository access», должен быть отмечен lowlight-db.",
   wait: "GitHub временно отказал: слишком много запросов. Попробуй через несколько минут.",
-  readonly: "Ключ разрешает только чтение. Нажми «Забыть ключ» и создай новый: право на запись на странице ключа уже отмечено.",
   github: "GitHub ответил ошибкой. Попробуй через несколько минут.",
   offline: "Нет связи с GitHub. Проверь интернет.",
 };
@@ -277,7 +283,6 @@ phone.addEventListener("change", () => { if (openId) { const id = openId; openId
 
 /* ---------- marks ---------- */
 
-// Shows the current marks of these titles, wherever the change came from.
 function drawMarks(ids) {
   for (const id of ids) document.querySelectorAll(`[data-id="${id}"]`).forEach((el) => {
     el.classList.toggle("seen", marks[id] === "seen" && el.classList.contains("card"));
@@ -292,25 +297,27 @@ function drawMarks(ids) {
 }
 
 function setMarks(changes) {
-  Marks.set(changes);
+  readMarks(); // another tab may have changed them
+  for (const [id, value] of Object.entries(changes)) if (value) marks[id] = value; else delete marks[id];
+  write("marks", marks);
+  try { if (localStorage.getItem("marks")) localStorage.removeItem("marks.v2"); } catch { /* private mode */ }
   drawMarks(Object.keys(changes));
-  drawSync();
+  drawMarksCount();
 }
 
 const markWord = (n) => `${num(n)} ${plural(n, "отметка", "отметки", "отметок")}`;
-let warned = false;
-function drawSync() {
-  const { state, reason } = Marks.status, n = Object.keys(marks).length;
-  const failed = state === "failed";
-  $("syncState").textContent = failed ? `Отметки пока только на этом устройстве. ${REASONS[reason] ?? REASONS.github}`
-    : state === "saving" ? "Сохраняю отметки…"
-    : state === "saved" ? (n ? `Отмечено: ${num(n)}, сохранено в GitHub` : "Отметок пока нет")
-    : "";
+function drawMarksCount() {
+  const n = Object.keys(marks).length;
+  $("marksCount").textContent = n ? `Отмечено: ${num(n)}, на этом устройстве` : "";
   $("saveMarks").disabled = !n;
-  // On a phone the line above is hidden behind the filters, and this trouble does not pass by itself.
-  if (failed && reason === "readonly" && !warned) { warned = true; toast(`Отметки не сохраняются в GitHub. ${REASONS.readonly}`); }
 }
-Marks.listen(drawMarks, drawSync);
+addEventListener("storage", (e) => {
+  if (e.key !== "marks") return;
+  const before = Object.keys(marks);
+  readMarks();
+  drawMarks(new Set([...before, ...Object.keys(marks)]));
+  drawMarksCount();
+});
 
 function saveMarksFile() {
   const file = new Blob([JSON.stringify({ site: "LOWLIGHT", saved: new Date().toISOString(), marks }, null, 1)], { type: "application/json" });
@@ -335,12 +342,12 @@ async function loadMarksFile(file) {
 }
 
 let toastTimer;
-function toast(text, undo) {
-  $("toast").innerHTML = `<span>${esc(text)}</span>${undo ? "<button>Отменить</button>" : ""}`;
-  if (undo) $("toast").querySelector("button").onclick = () => { undo(); $("toast").classList.remove("show"); };
+function toast(text, action, { label = "Отменить", time = 5000 } = {}) {
+  $("toast").innerHTML = `<span>${esc(text)}</span>${action ? `<button>${label}</button>` : ""}`;
+  if (action) $("toast").querySelector("button").onclick = () => { action(); $("toast").classList.remove("show"); };
   $("toast").classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 5000);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), time);
 }
 
 async function copyTitle(btn) {
@@ -628,8 +635,7 @@ function show(data) {
   gate(null);
   sync();
   render();
-  drawSync();
-  Marks.sync();
+  drawMarksCount();
 }
 
 function progress(size, total) {
@@ -656,7 +662,7 @@ async function start() {
       $("gateReason").textContent = reason;
       gate("Fail");
     } else if (error.reason === "key" || error.reason === "repo") {
-      toast(`${reason} Показываю базу, сохранённую раньше.`);
+      toast(`${reason} Показываю базу, сохранённую раньше.`, () => { close(); gate("Form"); scrollTo(0, 0); }, { label: "Ввести новый ключ", time: 20000 });
     }
   }
 }

@@ -36,7 +36,7 @@
       <h1>Нужен ключ от базы</h1>
       <p>Фильмы лежат в твоём закрытом репозитории на GitHub. Ключ вводится один раз на каждом устройстве и хранится только в этом браузере.</p>
       <ol>
-        <li>Открой <a href="https://github.com/settings/personal-access-tokens/new?name=Lowlight&amp;expires_in=none&amp;contents=write" target="_blank" rel="noopener">страницу нового ключа</a>. Название, срок и права уже заполнены.</li>
+        <li>Открой <a href="https://github.com/settings/personal-access-tokens/new?name=Lowlight&amp;expires_in=none&amp;contents=read" target="_blank" rel="noopener">страницу нового ключа</a>. Название, срок и права уже заполнены.</li>
         <li>В «Repository access» выбери «Only select repositories» и отметь только <b>lowlight-db</b>.</li>
         <li>Внизу нажми «Generate token», скопируй ключ и вставь его сюда.</li>
       </ol>
@@ -76,7 +76,7 @@
         <legend>Мои отметки</legend>
         <label class="switch"><input type="checkbox" id="hideSeen"><span>Скрыть просмотренное</span></label>
         <label class="switch"><input type="checkbox" id="onlyWant"><span>Только «Хочу посмотреть»</span></label>
-        <p class="sync" id="syncState" role="status"></p>
+        <p class="marks-count" id="marksCount"></p>
       </fieldset>
 
       <div class="group">
@@ -192,7 +192,6 @@
 <script src="beetle.js"></script>
 <script src="smoke.js"></script>
 <script src="data.js"></script>
-<script src="marks.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
