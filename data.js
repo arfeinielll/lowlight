@@ -5,7 +5,7 @@
    Everything the rest of the site needs is in Base. */
 
 const Base = (() => {
-  const API = "https://api.github.com", REPO = "lowlight", BRANCH = "data";
+  const API = "https://api.github.com", REPO = "lowlight-db", BRANCH = "data";
   const PARTS = 256; // descriptions are split into this many files
 
   /* Reasons: "key" the key is wrong, "repo" the key does not open the repository,
@@ -55,7 +55,9 @@ const Base = (() => {
         // The old name of the site. It is not shown anywhere, and a new one would leave a lost copy in the browser.
         const req = indexedDB.open("navigator", 1);
         req.onupgradeneeded = () => req.result.createObjectStore("files");
-        return done(req);
+        // A damaged storage may never answer at all. Without the limit the site would wait for it forever.
+        const limit = new Promise((_, reject) => setTimeout(reject, 3000, new Error("storage is silent")));
+        return Promise.race([done(req), limit]);
       })();
       return await done(action((await opened).transaction("files", mode).objectStore("files")));
     } catch { return undefined; } // private mode or a full disk: work without the copy
