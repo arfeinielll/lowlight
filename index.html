@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101216">
+<meta name="robots" content="noindex">
+<!-- The page holds a GitHub key, so it may only talk to the addresses listed here. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://image.tmdb.org; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
+<title>LOWLIGHT</title>
+<link rel="icon" type="image/png" sizes="16x16" href="img/icon-16.png?3">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png?3">
+<link rel="icon" type="image/png" sizes="48x48" href="img/icon-48.png?3">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://image.tmdb.org">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@400;500&family=Gloock&family=Golos+Text:wght@400..600&family=Oranienbaum&family=Playfair+Display:wght@600;700&family=Prata&family=Sofia+Sans+Extra+Condensed:wght@500..800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="themes.css" id="themeStyle">
+<script src="themes.js"></script>
+</head>
+<body>
+<div class="air"></div>
+<section class="gate" id="gate">
+  <div class="gate-in">
+    <p class="gate-brand"><img src="img/logo.png" width="317" height="420" alt=""><b><span>LOW</span>LIGHT</b></p>
+
+    <div class="gate-load" id="gateLoad">
+      <p id="gateStatus" role="status">Открываю базу</p>
+      <div class="gate-line"><i id="gateLine"></i></div>
+    </div>
+
+    <form id="gateForm" hidden>
+      <h1>Нужен ключ от базы</h1>
+      <p>Фильмы лежат в твоём закрытом репозитории на GitHub. Ключ вводится один раз на каждом устройстве и хранится только в этом браузере.</p>
+      <ol>
+        <li>Открой <a href="https://github.com/settings/personal-access-tokens/new?name=Lowlight&amp;expires_in=none&amp;contents=write" target="_blank" rel="noopener">страницу нового ключа</a>. Название, срок и права уже заполнены.</li>
+        <li>В «Repository access» выбери «Only select repositories» и отметь только <b>lowlight</b>.</li>
+        <li>Внизу нажми «Generate token», скопируй ключ и вставь его сюда.</li>
+      </ol>
+      <label for="gateKey">Ключ</label>
+      <div class="gate-row">
+        <input class="field" id="gateKey" type="password" placeholder="github_pat_…" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+        <button class="primary">Открыть базу</button>
+      </div>
+      <p class="gate-error" id="gateError" role="alert" hidden></p>
+    </form>
+
+    <div id="gateFail" hidden>
+      <h1>База не загрузилась</h1>
+      <p id="gateReason" role="alert"></p>
+      <div class="gate-row"><button class="primary" data-retry>Повторить</button><button class="link-btn" data-new-key>Ввести другой ключ</button></div>
+    </div>
+  </div>
+</section>
+
+<div class="layout" id="layout" hidden>
+
+  <aside class="filters" id="filters" aria-label="Фильтры">
+    <div class="filters-head">
+      <p class="brand"><img src="img/logo-small.png" width="118" height="156" alt=""><b><span>LOW</span>LIGHT</b></p>
+      <button class="icon-btn only-mobile" id="closeFilters" aria-label="Закрыть фильтры">✕</button>
+    </div>
+
+    <div class="filters-body">
+      <fieldset class="group">
+        <legend>Тип</legend>
+        <div class="segment" data-seg="type">
+          <button data-v="all">Всё</button><button data-v="film">Фильмы</button><button data-v="series">Сериалы</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Мои отметки</legend>
+        <label class="switch"><input type="checkbox" id="hideSeen"><span>Скрыть просмотренное</span></label>
+        <label class="switch"><input type="checkbox" id="onlyWant"><span>Только «Хочу посмотреть»</span></label>
+      </fieldset>
+
+      <div class="group">
+        <p class="label" id="gLabel">Жанры</p>
+        <button class="select" id="gBtn" popovertarget="gMenu" aria-labelledby="gLabel gBtn"></button>
+      </div>
+
+      <div class="group">
+        <p class="label" id="cLabel">Страны</p>
+        <button class="select" id="cBtn" popovertarget="cMenu" aria-labelledby="cLabel cBtn"></button>
+      </div>
+
+      <div class="group">
+        <p class="label" id="yLabel">Год</p>
+        <button class="select" id="yBtn" popovertarget="yMenu" aria-labelledby="yLabel yBtn"></button>
+      </div>
+
+      <fieldset class="group">
+        <legend>Количество оценок IMDb</legend>
+        <output class="readout" id="votesOut"></output>
+        <div class="dual" id="votesDual">
+          <input type="range" id="v1" min="0" max="10" step="1" aria-label="Минимум оценок">
+          <input type="range" id="v2" min="0" max="10" step="1" aria-label="Максимум оценок">
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Рейтинг IMDb</legend>
+        <output class="readout" id="ratingOut"></output>
+        <div class="dual" id="ratingDual">
+          <input type="range" id="r1" min="1" max="10" step="0.1" aria-label="Минимальный рейтинг">
+          <input type="range" id="r2" min="1" max="10" step="0.1" aria-label="Максимальный рейтинг">
+        </div>
+      </fieldset>
+
+      <div class="themes" id="themes" role="group" aria-label="Тема">
+        <p>Тема</p>
+        <button data-set="plain"><i></i><span>Обычная</span></button>
+        <button data-set="clouds"><i></i><span>Дым</span></button>
+        <button data-set="silk"><i></i><span>Нити</span></button>
+        <button data-set="beam"><i></i><span>Луч</span></button>
+        <button data-set="ash"><i></i><span>Пепел</span></button>
+        <button data-set="glow"><i></i><span>Зарево</span></button>
+        <p class="why">Остальные темы работают, если в браузере включено аппаратное ускорение.</p>
+      </div>
+
+      <footer class="credits">
+        <p>Information courtesy of IMDb (<a href="https://www.imdb.com">imdb.com</a>). Used with permission.
+        This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        <p><span id="built"></span><button class="link-btn" data-forget>Забыть ключ на этом устройстве</button></p>
+      </footer>
+    </div>
+
+    <div class="filters-foot only-mobile">
+      <button class="primary" id="applyFilters"></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="bar">
+      <div class="bar-row">
+        <h1 class="count" id="count" aria-live="polite"></h1>
+        <button class="open-filters only-mobile" id="openFilters">Фильтры<span id="filterCount"></span></button>
+        <div class="segment sort" data-seg="sort" role="group" aria-label="Сортировка">
+          <button data-v="votes">По числу оценок</button><button data-v="rating">По рейтингу</button>
+        </div>
+      </div>
+      <div class="active" id="active"></div>
+    </header>
+    <div class="list" id="list"></div>
+    <div id="sentinel"></div>
+  </main>
+
+  <aside class="panel" id="panel" aria-label="О фильме" inert></aside>
+</div>
+
+<div class="menu" id="gMenu" popover aria-label="Жанры">
+  <div class="menu-cols" aria-hidden="true"><span>Выбрать</span><span>Исключить</span></div>
+  <div class="menu-list" id="genreList"></div>
+  <div class="menu-mode" id="gModeRow" hidden>
+    <p>Если выбрано несколько, показывать</p>
+    <div class="segment small" data-seg="gMode">
+      <button data-v="any">С любым из них</button><button data-v="all">Со всеми сразу</button>
+    </div>
+  </div>
+  <div class="menu-foot"><button class="link-btn" data-clear="g">Очистить</button><button class="done" popovertarget="gMenu" popovertargetaction="hide">Готово</button></div>
+</div>
+
+<div class="menu" id="cMenu" popover aria-label="Страны">
+  <div class="menu-top"><input class="field" id="countrySearch" type="search" placeholder="Найти страну" aria-label="Найти страну" autocomplete="off"></div>
+  <div class="menu-cols" aria-hidden="true"><span>Выбрать</span><span>Исключить</span></div>
+  <div class="menu-list" id="countryList"></div>
+  <div class="menu-foot"><button class="link-btn" data-clear="c">Очистить</button><button class="done" popovertarget="cMenu" popovertargetaction="hide">Готово</button></div>
+</div>
+
+<div class="menu" id="yMenu" popover aria-label="Год">
+  <div class="menu-top">
+    <div class="segment small" data-year-mode>
+      <button data-v="one">Год</button><button data-v="range">Период</button><button data-v="decade">Десятилетие</button>
+    </div>
+    <p class="menu-hint" id="yearHint"></p>
+  </div>
+  <div class="menu-list year-grid" id="yearList"></div>
+  <div class="menu-foot"><button class="link-btn" data-clear="y">Любой год</button><button class="done" popovertarget="yMenu" popovertargetaction="hide">Готово</button></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="beetle.js"></script>
+<script src="smoke.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

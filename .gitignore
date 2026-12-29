@@ -1,0 +1,16 @@
+# Репозиторий публичный. Сюда попадает только то, что перечислено ниже, всё остальное скрыто.
+# Базу, mock-data.js и документы не добавлять: данные IMDb публиковать нельзя.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/styles.css
+!/themes.css
+!/themes.js
+!/beetle.js
+!/smoke.js
+!/data.js
+!/app.js
+!/img/
+/img/*
+!/img/*.png
