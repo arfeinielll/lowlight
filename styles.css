@@ -189,7 +189,7 @@ legend + * { clear: both; }
 
 /* ---------- top bar ---------- */
 .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 18px 20px 12px; margin: 0 -20px; }
-.bar-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.bar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .count { margin: 0; font: 700 calc(20px * var(--abc))/1.1 var(--display); font-variant-numeric: tabular-nums; }
 .active { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .token { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 10px; border-radius: 14px; background: var(--raise); font-size: 13px; }
@@ -305,23 +305,28 @@ legend + * { clear: both; }
    .panel-view is new for every film: a lasting element would start the next film from the old scroll position. */
 .panel-view { position: relative; height: 100%; timeline-scope: --panel; }
 .panel-scroll { position: relative; height: 100%; overflow-y: auto; scrollbar-gutter: stable; scroll-timeline: --panel; padding: 0 22px 40px 32px; scrollbar-width: thin; }
-.panel-back { position: absolute; inset: 0 0 auto; height: 460px; animation: panel-back linear both; animation-timeline: --panel; animation-range: 0px 460px; }
-@keyframes panel-back { to { transform: translateY(-460px); } }
-.panel-bg { position: absolute; inset: 0 0 auto; height: 460px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+.panel-back { position: absolute; inset: 0 0 auto; height: 340px; animation: panel-back linear both; animation-timeline: --panel; animation-range: 0px 340px; }
+@keyframes panel-back { to { transform: translateY(-340px); } }
+.panel-bg { position: absolute; inset: 0 0 auto; height: 340px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
 .panel-bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(26px) saturate(1.25) brightness(.7); transform: scale(1.2); }
-.panel-bg.still { height: 340px; -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
+.panel-bg.still { height: 290px; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
 .panel-bg.still img { filter: none; transform: none; }
 .panel-in { position: relative; }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; background: #0009; font-size: 14px; }
 .icon-btn:hover { background: #000c; }
 .panel .icon-btn { position: absolute; top: 18px; right: 18px; z-index: 3; }
-.panel .poster { width: 180px; margin-top: 190px; }
-.panel .poster:not(.none) { box-shadow: 0 18px 60px #000; } /* .none has its frame there */
-.panel .title { font-size: calc(32px * var(--abc)); line-height: .95; margin-top: 26px; }
-.panel .score { text-align: left; display: flex; align-items: flex-end; gap: 12px; margin-top: 20px; }
+/* The name stands on the lower edge of the picture and grows upwards, so the description always starts at the same place. */
+.panel-head { min-height: 276px; padding-top: 72px; display: flex; align-items: flex-end; }
+.panel .title { font-size: calc(32px * var(--abc)); line-height: .95; margin: 0; text-shadow: 0 0 3px #101216b3, 0 1px 18px #101216e6; }
+.panel .title.long { font-size: calc(22px * var(--abc)); }
+.covered { display: none; }
+.panel .score { text-align: left; display: flex; align-items: flex-end; gap: 12px; margin-top: 18px; }
 .panel .score span { margin: 0; }
-.panel .desc { margin: 22px 0 0; font-size: 16px; line-height: 1.6; }
+.panel .desc { margin: 20px 0 0; font-size: 16px; line-height: 1.6; }
 .panel .actions { padding-top: 24px; }
+/* Both buttons and both links fit in one row. */
+.panel .mark { padding: 0 11px; }
+.panel .ext { padding: 6px 4px; }
 /* On a wide screen the panel has no left border: it is the page itself, and the picture melts into it. */
 @media (min-width: 1241px) {
   .panel { background: none; }
@@ -339,6 +344,8 @@ legend + * { clear: both; }
 @media (max-width: 1240px) {
   .layout, .layout.has-panel { grid-template-columns: 290px minmax(0, 1fr); }
   .panel { position: fixed; right: 0; z-index: 20; width: min(var(--panel-w), 90vw); transform: translateX(100%); box-shadow: -40px 0 90px #000a; }
+  .covered { display: block; }
+  .sort button { padding: 0 9px; }
   .brand { font-size: 32px; }
   .title { font-size: calc(21px * var(--abc)); }
   .card .score b { font-size: calc(40px * var(--num)); }
@@ -382,11 +389,12 @@ legend + * { clear: both; }
   #gateForm .primary { width: 100%; }
 
   .bar { padding: 12px 16px; margin: 0 -16px; }
-  .bar-row { flex-wrap: wrap; gap: 10px; }
+  .bar-row { gap: 10px; }
   .count { font-size: calc(18.5px * var(--abc)); }
   .open-filters { gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 10px; background: var(--raise-2); }
   .open-filters span { color: var(--in); }
   .sort { flex: 1 0 100%; }
+  .sort button { flex: auto; padding: 0 6px; font-size: 14px; }
   .active { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
   .active > * { flex: none; }
 

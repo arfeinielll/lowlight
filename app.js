@@ -51,7 +51,7 @@ function readMarks() {
 }
 readMarks();
 let FILMS = []; // the most voted first
-let byRating = null; // the same films in the other order, made when it is first needed
+let byRating = null, byYear = null; // the same films in the other orders, made when they are first needed
 let films = new Map(); // imdb id -> film
 let shown = [];
 let rendered = 0;
@@ -86,6 +86,7 @@ const PULL = 25000;
 let average = 0;
 const weighted = (f) => (f.votes * f.rating + PULL * average) / (f.votes + PULL);
 const ordered = () => S.sort === "votes" ? FILMS
+  : S.sort === "new" ? byYear ??= FILMS.toSorted((a, b) => b.year - a.year) // within a year the most voted stay first
   : byRating ??= FILMS.map((f) => [weighted(f), f]).sort((a, b) => b[0] - a[0]).map(([, f]) => f);
 
 // Each order is made once: sorting 60 thousand titles on every click is slow on a phone.
@@ -95,7 +96,7 @@ function useBase({ fields, rows, mean, built }) {
     for (let i = 0; i < fields.length; i++) f[fields[i]] = row[i];
     return f;
   }).sort((a, b) => b.votes - a.votes);
-  byRating = null;
+  byRating = byYear = null;
   average = mean;
   films = new Map(FILMS.map((f) => [f.id, f]));
   $("built").textContent = `База от ${new Date(built).toLocaleDateString("ru-RU")}. `;
@@ -130,6 +131,14 @@ const posterHtml = (f) => f.poster
   ? `<div class="poster"><img src="${posterUrl(f)}" alt="" loading="lazy" decoding="async"></div>`
   : `<div class="poster none"><span>Постера нет</span></div>`;
 
+// A picture that did not load must not leave a broken icon. Errors of pictures do not bubble, so they are caught on the way down.
+document.addEventListener("error", (e) => {
+  if (e.target.tagName !== "IMG") return;
+  const poster = e.target.closest(".poster"), back = e.target.closest(".panel-bg");
+  if (poster) { poster.classList.add("none"); poster.innerHTML = "<span>Постер не загрузился</span>"; }
+  if (back) back.remove();
+}, true);
+
 // The copy button is glued to the last word, so it never wraps onto a line of its own.
 function copyable(f, key) {
   const words = f[key].split(" "), last = words.pop();
@@ -149,7 +158,9 @@ function secondTitle(f) {
 }
 
 const bodyHtml = (f) => `
-  ${secondTitle(f)}
+  ${secondTitle(f)}${factsHtml(f)}`;
+
+const factsHtml = (f) => `
   <p class="facts">${[years(f), f.countries.join(", "), duration(f.min)].filter(Boolean).map(esc).join(" · ")}</p>
   <p class="genres">${f.genres.map((g) => esc(GENRES[g] ?? g)).join(", ")}</p>`;
 
@@ -184,6 +195,16 @@ const fill = () => {
   while (rendered < shown.length && $("sentinel").getBoundingClientRect().top < innerHeight + AHEAD) renderMore();
 };
 
+function drawCount() {
+  const n = shown.length;
+  const word = S.type === "film" ? plural(n, "фильм", "фильма", "фильмов")
+    : S.type === "series" ? plural(n, "сериал", "сериала", "сериалов")
+    : ""; // no word fits films and series together, so the number stands alone
+  $("count").textContent = word ? `${num(n)} ${word}` : `Найдено: ${num(n)}`;
+  $("applyFilters").textContent = `Показать ${num(n)} ${word}`.trim();
+  return drawRest();
+}
+
 // Marked films can be hidden by the other filters, first of all by the number of votes. Without a word about it they would seem lost.
 function drawRest() {
   const only = onlyMark();
@@ -197,7 +218,7 @@ function drawRest() {
 function render() {
   shown = select();
   rendered = 0;
-  const marked = drawRest();
+  const marked = drawCount();
   $("list").innerHTML = "";
   if (shown.length) { renderMore(FIRST); fill(); }
   else if (onlyMark() && !marked) $("list").innerHTML = `
@@ -207,13 +228,64 @@ function render() {
     <div class="empty"><h2>Ничего не нашлось</h2>
     <p>Под такие условия не подходит ни один фильм. Убери часть фильтров сверху или начни заново.</p>
     <button class="primary" data-reset>Сбросить фильтры</button></div>`;
-  const n = shown.length;
-  const word = S.type === "film" ? plural(n, "фильм", "фильма", "фильмов")
-    : S.type === "series" ? plural(n, "сериал", "сериала", "сериалов")
-    : ""; // no word fits films and series together, so the number stands alone
-  $("count").textContent = word ? `${num(n)} ${word}` : `Найдено: ${num(n)}`;
-  $("applyFilters").textContent = `Показать ${num(n)} ${word}`.trim();
 }
+
+// After a mark only the cards that came or went are touched: a long list takes too long to draw again.
+function update(ids) {
+  const had = shown.length;
+  shown = select();
+  if (!had || !shown.length || ids.length > 20) { // many at once come from a file
+    const y = scrollY, count = rendered;
+    render();
+    while (rendered < count && rendered < shown.length) renderMore();
+    return scrollTo(0, y);
+  }
+  const list = $("list"), place = (id) => shown.findIndex((f) => f.id === id);
+  const card = (id) => list.querySelector(`.card[data-id="${id}"]`);
+  for (const id of ids) if (place(id) < 0 && card(id)) { card(id).remove(); rendered--; }
+  // The cards on the page are always the first ones of the list, so a returned film goes before the card that has its place now.
+  for (const i of ids.map(place).filter((i) => i >= 0 && !card(shown[i].id)).sort((a, b) => a - b)) {
+    if (i >= rendered) continue; // it will come with the next cards
+    list.children[i].insertAdjacentHTML("beforebegin", cardHtml(shown[i]));
+    rendered++;
+    if (shown[i].id === openId) { markOpen(); if (phone.matches) showText(openId); }
+  }
+  drawCount();
+  fill();
+}
+
+/* The place in the list survives a reload, also when a phone has thrown the tab out of memory. It belongs to the tab. */
+history.scrollRestoration = "manual"; // the browser would try it while the list is still short
+function savePlace() {
+  if (leaving || $("layout").hidden) return;
+  const card = scrollY > 0 && [...$("list").children].find((c) => c.getBoundingClientRect().bottom > document.querySelector(".bar").offsetHeight);
+  try {
+    if (card?.dataset.id) sessionStorage.setItem("place", JSON.stringify([card.dataset.id, Math.round(card.getBoundingClientRect().top)]));
+    else sessionStorage.removeItem("place");
+  } catch { /* storage is closed: the list opens from the start */ }
+}
+function restorePlace() {
+  let place;
+  try { place = JSON.parse(sessionStorage.getItem("place")); sessionStorage.removeItem("place"); } catch { /* the same */ }
+  const i = place ? shown.findIndex((f) => f.id === place[0]) : -1;
+  if (i < 0) return;
+  if (rendered <= i) renderMore(i + 1 - rendered);
+  const card = $("list").children[i], go = () => scrollTo(0, scrollY + card.getBoundingClientRect().top - place[1]);
+  go();
+  fill();
+  // The letters of the theme may come later and change the height of the cards above. Correct it, unless the person already moves.
+  let still = true;
+  for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, () => { still = false; }, { once: true, passive: true });
+  document.fonts.ready.then(() => requestAnimationFrame(() => { if (still && card.isConnected) go(); }));
+}
+let leaving = false; // a click on the logo opens the list from the start
+addEventListener("pagehide", savePlace);
+document.addEventListener("visibilitychange", () => { if (document.hidden) savePlace(); });
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".home") || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  leaving = true;
+  try { sessionStorage.removeItem("place"); } catch { /* nothing was saved */ }
+});
 
 /* ---------- film details ---------- */
 
@@ -261,6 +333,7 @@ function open(id) {
   const show = Boolean(openId) && !phone.matches;
   if (show) {
     const f = filmById(openId);
+    // The card beside it already tells the rest. In a narrower window the panel covers the card, so there .covered is shown too.
     panel.innerHTML = `
       <button class="icon-btn" data-close aria-label="Закрыть описание">✕</button>
       <div class="panel-view">
@@ -270,10 +343,8 @@ function open(id) {
       </div>
       <div class="panel-scroll">
         <div class="panel-in" data-id="${esc(f.id)}">
-          ${posterHtml(f)}
-          <h2 class="title">${copyable(f, "ru")}</h2>
-          ${bodyHtml(f)}
-          ${scoreHtml(f)}
+          <div class="panel-head"><h2 class="title${f.ru.length > 45 ? " long" : ""}">${esc(f.ru)}</h2></div>
+          <div class="covered">${factsHtml(f)}${scoreHtml(f)}</div>
           <p class="desc"></p>
           ${actionsHtml(f)}
         </div>
@@ -297,7 +368,10 @@ function close() {
   document.querySelector(`.card[data-id="${id}"] [data-open]`)?.focus({ preventScroll: true });
 }
 
-phone.addEventListener("change", () => { if (openId) { const id = openId; openId = null; open(id); } });
+phone.addEventListener("change", () => {
+  if ($("filters").classList.contains("show")) showFilters(false); // a turned phone can be wide enough for the other layout
+  if (openId) { const id = openId; openId = null; open(id); }
+});
 
 /* ---------- marks ---------- */
 
@@ -306,12 +380,7 @@ function drawMarks(ids) {
     el.classList.toggle("seen", marks[id] === "seen" && el.classList.contains("card"));
     el.querySelectorAll("[data-mark]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mark === marks[id]));
   });
-  if (S.hideSeen || onlyMark()) {
-    const y = scrollY, count = rendered;
-    render();
-    while (rendered < count && rendered < shown.length) renderMore();
-    scrollTo(0, y);
-  }
+  if (S.hideSeen || onlyMark()) update([...ids]);
 }
 
 function setMarks(changes) {
@@ -644,7 +713,17 @@ $("marksFile").onchange = (e) => {
   e.target.value = ""; // the same file can be chosen again
 };
 
+// The filters of a phone are a step in the history of the tab, so the Back button closes them and does not leave the site.
 function showFilters(on) {
+  if (on) history.pushState({ filters: true }, "");
+  else if (history.state?.filters) history.back();
+  drawFilters(on);
+}
+addEventListener("popstate", () => { if ($("filters").classList.contains("show")) drawFilters(false); });
+if (history.state?.filters) history.replaceState(null, ""); // reloaded with the filters open
+
+function drawFilters(on) {
+  if (!on) MENUS.forEach(([m]) => $(m).hidePopover());
   $("filters").classList.toggle("show", on);
   document.documentElement.style.overflow = on ? "hidden" : "";
   (on ? $("closeFilters") : $("openFilters")).focus({ preventScroll: true });
@@ -674,6 +753,7 @@ function show(data) {
   gate(null);
   sync();
   render();
+  restorePlace();
   drawMarksCount();
 }
 

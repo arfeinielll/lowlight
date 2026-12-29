@@ -145,7 +145,7 @@ vec3 look(vec2 p, float t) {
   // Always the full quality, one point of the picture for one of the page. There is no lighter version on purpose: the owner found it ugly.
   // Without a video card the themes are not offered at all, see themes.js.
   const FPS = 90;
-  let gl, cv, now, look, soft = null, veils = [], ready = {}, on = null, raf = 0, last = 0, time = 40;
+  let gl, cv, now, look, soft = null, veils = [], ready = {}, on = null, wanted = null, raf = 0, last = 0, time = 40;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   const setup = () => {
@@ -153,7 +153,10 @@ vec3 look(vec2 p, float t) {
     gl = cv.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
     if (!gl) return false;
     gl.getExtension("EXT_color_buffer_float");
-    cv.addEventListener("webglcontextlost", () => { document.documentElement.classList.remove("live"); cancelAnimationFrame(raf); on = null; });
+    // The video card can restart, for example when its driver is updated. Everything made on it is gone then:
+    // the page stays on its plain dark background, and the smoke is made anew when the card is back.
+    cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); document.documentElement.classList.remove("live"); cancelAnimationFrame(raf); on = null; });
+    cv.addEventListener("webglcontextrestored", () => { ready = {}; soft = null; gl.getExtension("EXT_color_buffer_float"); run(wanted); });
     document.querySelector(".air").append(cv);
     for (const box of [document.querySelector(".bar"), document.querySelector(".filters")]) {
       const c = document.createElement("canvas");
@@ -264,7 +267,8 @@ vec3 look(vec2 p, float t) {
   const start = () => { cancelAnimationFrame(raf); if (calm.matches) frame(); else raf = requestAnimationFrame(loop); };
   // want: the name of a look, or null to switch the smoke off. Answers whether it worked.
   const run = (want) => {
-    if (want === on) return true;
+    wanted = want;
+    if (want === on || gl?.isContextLost()) return true; // a lost card: the look starts when it is back
     cancelAnimationFrame(raf);
     on = null;
     try { if (want && (gl || setup())) { choose(want); on = want; } } catch (e) { console.warn("Дым не запустился:", e.message); }
