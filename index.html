@@ -76,6 +76,7 @@
         <legend>Мои отметки</legend>
         <label class="switch"><input type="checkbox" id="hideSeen"><span>Скрыть просмотренное</span></label>
         <label class="switch"><input type="checkbox" id="onlyWant"><span>Только «Хочу посмотреть»</span></label>
+        <p class="sync" id="syncState" role="status"></p>
       </fieldset>
 
       <div class="group">
@@ -123,9 +124,13 @@
       </div>
 
       <footer class="credits">
-        <p>Information courtesy of IMDb (<a href="https://www.imdb.com">imdb.com</a>). Used with permission.
-        This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-        <p><span id="built"></span><button class="link-btn" data-forget>Забыть ключ на этом устройстве</button></p>
+        <p>Information courtesy of IMDb (<a href="https://www.imdb.com">imdb.com</a>). Used with permission.</p>
+        <p class="tmdb"><img src="img/tmdb.svg" width="512" height="369" alt="TMDB"><span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span></p>
+        <p id="built"></p>
+        <p><button class="link-btn" id="saveMarks">Сохранить отметки в файл</button>
+        <button class="link-btn" id="loadMarks">Загрузить отметки из файла</button>
+        <button class="link-btn" data-forget>Забыть ключ на этом устройстве</button></p>
+        <input type="file" id="marksFile" accept=".json,application/json" hidden>
       </footer>
     </div>
 
@@ -187,6 +192,7 @@
 <script src="beetle.js"></script>
 <script src="smoke.js"></script>
 <script src="data.js"></script>
+<script src="marks.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

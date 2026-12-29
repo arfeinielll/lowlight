@@ -42,7 +42,7 @@ function write(key, value) {
 }
 
 let S = { ...structuredClone(DEFAULTS), ...read("filters.v2", {}) };
-const marks = read("marks", {}); // imdb id -> "seen" | "want"
+const marks = Marks.view; // imdb id -> "seen" | "want"
 let FILMS = []; // the most voted first
 let byRating = null; // the same films in the other order, made when it is first needed
 let films = new Map(); // imdb id -> film
@@ -208,6 +208,7 @@ const REASONS = {
   key: "GitHub больше не принимает этот ключ. Возможно, он удалён или закончился его срок.",
   repo: "Ключ подошёл, но репозиторий lowlight-db он не открывает. В настройках ключа, в «Repository access», должен быть отмечен lowlight-db.",
   wait: "GitHub временно отказал: слишком много запросов. Попробуй через несколько минут.",
+  readonly: "Ключ разрешает только чтение. Нажми «Забыть ключ» и создай новый: право на запись на странице ключа уже отмечено.",
   github: "GitHub ответил ошибкой. Попробуй через несколько минут.",
   offline: "Нет связи с GitHub. Проверь интернет.",
 };
@@ -276,12 +277,11 @@ phone.addEventListener("change", () => { if (openId) { const id = openId; openId
 
 /* ---------- marks ---------- */
 
-function setMark(id, value) {
-  if (value) marks[id] = value; else delete marks[id];
-  write("marks", marks);
-  document.querySelectorAll(`[data-id="${id}"]`).forEach((el) => {
-    el.classList.toggle("seen", value === "seen" && el.classList.contains("card"));
-    el.querySelectorAll("[data-mark]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mark === value));
+// Shows the current marks of these titles, wherever the change came from.
+function drawMarks(ids) {
+  for (const id of ids) document.querySelectorAll(`[data-id="${id}"]`).forEach((el) => {
+    el.classList.toggle("seen", marks[id] === "seen" && el.classList.contains("card"));
+    el.querySelectorAll("[data-mark]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mark === marks[id]));
   });
   if (S.hideSeen || S.onlyWant) {
     const y = scrollY, count = rendered;
@@ -289,6 +289,49 @@ function setMark(id, value) {
     while (rendered < count && rendered < shown.length) renderMore();
     scrollTo(0, y);
   }
+}
+
+function setMarks(changes) {
+  Marks.set(changes);
+  drawMarks(Object.keys(changes));
+  drawSync();
+}
+
+const markWord = (n) => `${num(n)} ${plural(n, "отметка", "отметки", "отметок")}`;
+let warned = false;
+function drawSync() {
+  const { state, reason } = Marks.status, n = Object.keys(marks).length;
+  const failed = state === "failed";
+  $("syncState").textContent = failed ? `Отметки пока только на этом устройстве. ${REASONS[reason] ?? REASONS.github}`
+    : state === "saving" ? "Сохраняю отметки…"
+    : state === "saved" ? (n ? `Отмечено: ${num(n)}, сохранено в GitHub` : "Отметок пока нет")
+    : "";
+  $("saveMarks").disabled = !n;
+  // On a phone the line above is hidden behind the filters, and this trouble does not pass by itself.
+  if (failed && reason === "readonly" && !warned) { warned = true; toast(`Отметки не сохраняются в GitHub. ${REASONS.readonly}`); }
+}
+Marks.listen(drawMarks, drawSync);
+
+function saveMarksFile() {
+  const file = new Blob([JSON.stringify({ site: "LOWLIGHT", saved: new Date().toISOString(), marks }, null, 1)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = `lowlight-${new Date().toLocaleDateString("sv")}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+// Marks from the file are added to the present ones. Where both exist, the file wins: it is opened to bring something back.
+async function loadMarksFile(file) {
+  let found;
+  try { found = JSON.parse(await file.text()).marks; } catch { /* not our file */ }
+  const all = Object.entries(found ?? {}).filter(([id, value]) => /^tt\d+$/.test(id) && (value === "seen" || value === "want"));
+  if (!all.length) return toast("В этом файле нет отметок");
+  const fresh = all.filter(([id, value]) => marks[id] !== value);
+  if (!fresh.length) return toast("Все отметки из файла уже на месте");
+  const before = Object.fromEntries(fresh.map(([id]) => [id, marks[id]]));
+  setMarks(Object.fromEntries(fresh));
+  toast(`Из файла добавлено: ${markWord(fresh.length)}`, () => setMarks(before));
 }
 
 let toastTimer;
@@ -520,14 +563,16 @@ document.addEventListener("click", (e) => {
   if ("retry" in t.dataset) return start();
   if ("newKey" in t.dataset) return gate("Form");
   if ("forget" in t.dataset) return forgetKey();
+  if (t.id === "saveMarks") return saveMarksFile();
+  if (t.id === "loadMarks") return $("marksFile").click();
 
   if (t.dataset.mark) {
     const id = t.closest("[data-id]").dataset.id, before = marks[id];
     const value = before === t.dataset.mark ? null : t.dataset.mark;
-    setMark(id, value);
+    setMarks({ [id]: value });
     const name = `«${filmById(id).ru}»`;
     toast(value === "seen" ? `${name}: просмотрено` : value ? `${name}: в списке «Хочу посмотреть»` : `${name}: отметка снята`,
-      () => setMark(id, before));
+      () => setMarks({ [id]: before }));
     return;
   }
   if (t.dataset.copy) return copyTitle(t);
@@ -550,6 +595,11 @@ for (const id of ["v1", "v2", "r1", "r2"]) $(id).oninput = (e) => {
   frame = requestAnimationFrame(() => changed());
 };
 $("countrySearch").oninput = searchCountries;
+$("marksFile").onchange = (e) => {
+  const [file] = e.target.files;
+  if (file) loadMarksFile(file);
+  e.target.value = ""; // the same file can be chosen again
+};
 
 function showFilters(on) {
   $("filters").classList.toggle("show", on);
@@ -578,6 +628,8 @@ function show(data) {
   gate(null);
   sync();
   render();
+  drawSync();
+  Marks.sync();
 }
 
 function progress(size, total) {

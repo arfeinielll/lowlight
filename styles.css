@@ -258,6 +258,11 @@ legend + * { clear: both; }
 .credits { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .credits p { margin: 0 0 8px; }
 .credits .link-btn { display: block; font-size: 13px; }
+.credits .link-btn:disabled { opacity: .45; cursor: default; }
+.tmdb { display: flex; align-items: center; gap: 12px; }
+.tmdb img { flex: none; width: 38px; height: auto; }
+.sync { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.sync:empty { display: none; }
 
 /* ---------- key and loading screens ---------- */
 .gate { min-height: 100dvh; display: grid; align-items: center; padding: 40px 24px; }
