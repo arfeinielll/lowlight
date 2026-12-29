@@ -622,6 +622,9 @@ $("closeFilters").onclick = $("applyFilters").onclick = () => showFilters(false)
 
 new IntersectionObserver((entries) => { if (entries[0].isIntersecting) fill(); }, { rootMargin: `${AHEAD}px` })
   .observe($("sentinel"));
+// The observer speaks only when the end of the list comes near, not while it stays near. A fast drag to the very bottom
+// keeps it near all the time, and the list stopped growing. So every scroll checks it too.
+addEventListener("scroll", () => { if (!$("layout").hidden) fill(); }, { passive: true });
 
 /* ---------- start ---------- */
 

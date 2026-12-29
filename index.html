@@ -17,15 +17,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@400;500&family=Gloock&family=Golos+Text:wght@400..600&family=Oranienbaum&family=Playfair+Display:wght@600;700&family=Prata&family=Sofia+Sans+Extra+Condensed:wght@500..800&display=swap">
-<link rel="stylesheet" href="styles.css?v=8302c4af">
-<link rel="stylesheet" href="themes.css?v=73f136bd" id="themeStyle">
+<link rel="stylesheet" href="styles.css?v=1d1cf22d">
+<link rel="stylesheet" href="themes.css?v=b8e073dc" id="themeStyle">
 <script src="themes.js?v=3c111165"></script>
 </head>
 <body>
 <div class="air"></div>
 <section class="gate" id="gate">
   <div class="gate-in">
-    <p class="gate-brand"><img src="img/logo.png" width="317" height="420" alt=""><b><span>LOW</span>LIGHT</b></p>
+    <p class="gate-brand"><a class="home" href="" aria-label="LOWLIGHT, обновить страницу" draggable="false"><img src="img/logo.png" width="317" height="420" draggable="false" alt=""><b><span>LOW</span>LIGHT</b></a></p>
 
     <div class="gate-load" id="gateLoad">
       <p id="gateStatus" role="status">Открываю базу</p>
@@ -60,7 +60,7 @@
 
   <aside class="filters" id="filters" aria-label="Фильтры">
     <div class="filters-head">
-      <p class="brand"><img src="img/logo-small.png" width="118" height="156" alt=""><b><span>LOW</span>LIGHT</b></p>
+      <p class="brand"><a class="home" href="" aria-label="LOWLIGHT, обновить страницу" draggable="false"><img src="img/logo-small.png" width="118" height="156" draggable="false" alt=""><b><span>LOW</span>LIGHT</b></a></p>
       <button class="icon-btn only-mobile" id="closeFilters" aria-label="Закрыть фильтры">✕</button>
     </div>
 
@@ -124,8 +124,6 @@
       </div>
 
       <footer class="credits">
-        <p>Information courtesy of IMDb (<a href="https://www.imdb.com">imdb.com</a>). Used with permission.</p>
-        <p class="tmdb"><img src="img/tmdb.svg" width="512" height="369" alt="TMDB"><span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span></p>
         <p id="built"></p>
         <p><button class="link-btn" id="saveMarks">Сохранить отметки в файл</button>
         <button class="link-btn" id="loadMarks">Загрузить отметки из файла</button>
@@ -192,6 +190,6 @@
 <script src="beetle.js?v=2431af79"></script>
 <script src="smoke.js?v=063fd5f4"></script>
 <script src="data.js?v=7e7e51d6"></script>
-<script src="app.js?v=4ae72d82"></script>
+<script src="app.js?v=53c7492a"></script>
 </body>
 </html>
