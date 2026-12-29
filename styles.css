@@ -82,7 +82,6 @@ a { color: inherit; }
 .filters {
   position: sticky; top: 0; height: 100dvh;
   display: flex; flex-direction: column;
-  border-right: 1px solid var(--line);
 }
 .filters-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 24px 6px; }
 .brand { margin: 0; font: 400 34px/1 var(--name); }
@@ -178,17 +177,18 @@ legend + * { clear: both; }
 
 .year-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 10px 12px 12px; align-content: start; }
 .year-grid button { min-height: 38px; border-radius: 9px; font-variant-numeric: tabular-nums; }
-/* Hover only for years that are not chosen: a grey background under a chosen one makes it look switched off. */
-.year-grid button:not([aria-pressed="true"], .mid):hover { background: var(--raise-2); }
+/* Hover only for years that are not chosen: a grey background under a chosen one makes it look switched off.
+   Only for a mouse: on a phone the hover stays after a tap, and a year that was just taken back would look chosen. */
+@media (hover: hover) { .year-grid button:not([aria-pressed="true"], .mid):hover { background: var(--raise-2); } }
 .year-grid .mid { background: var(--in-bg); color: var(--in); }
 .year-grid [aria-pressed="true"] { background: var(--in); color: #0c1c16; }
 
 /* ---------- top bar ---------- */
-.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 18px 18px 12px; margin: 0 -18px; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 18px 20px 12px; margin: 0 -20px; }
 .bar-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .count { margin: 0; font: 700 30px/1.1 var(--display); font-variant-numeric: tabular-nums; }
 .active { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.token { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 10px; border-radius: 7px; background: var(--raise); font-size: 13px; }
+.token { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 10px; border-radius: 14px; background: var(--raise); font-size: 13px; }
 .token::after { content: "✕"; font-size: 10px; color: var(--muted); }
 .token:hover::after { color: var(--text); }
 .token.in { color: var(--in); }
@@ -197,20 +197,24 @@ legend + * { clear: both; }
 .reset:hover { color: var(--text); }
 
 /* ---------- film card ---------- */
+/* Sizes, spacing, corners and shadows are the same in every theme and are set only in this file. themes.css has colours, letters and smoke. */
 .card {
   position: relative; isolation: isolate; overflow: hidden;
-  display: grid; grid-template-columns: 124px minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 24px;
-  padding: 18px; margin: 0 -18px; border-radius: 16px;
+  display: grid; grid-template-columns: 156px minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 30px;
+  padding: 20px; margin: 0 -20px; border-radius: 16px;
 }
+/* The glow has no edges: it fades out before the border of the card. */
 .card::before {
-  content: ""; position: absolute; inset: -60px; z-index: -1; opacity: 0;
-  background-size: cover; background-position: center; filter: blur(50px) saturate(1.3) brightness(.55);
-  transition: opacity .3s;
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0;
+  background-size: cover; background-position: center; filter: blur(46px) saturate(1.25) brightness(.62);
+  transition: opacity .6s;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 70%, transparent), linear-gradient(transparent, #000 34%, #000 66%, transparent); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 22%, #000 70%, transparent), linear-gradient(transparent, #000 34%, #000 66%, transparent); mask-composite: intersect;
 }
-.card:hover::before, .card.open::before { background-image: var(--poster); opacity: .5; }
-.card.open::before { opacity: .75; }
+.card:hover::before, .card.open::before { background-image: var(--poster); opacity: .45; }
+.card.open::before { opacity: .65; }
 
-.poster { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: var(--raise-2); box-shadow: 0 8px 24px #0007; align-self: start; }
+.poster { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: var(--raise-2); box-shadow: 0 10px 40px #000a; align-self: start; }
 .poster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .25s; }
 .poster.none { display: grid; place-items: center; padding: 10px; color: var(--muted); font-size: 13px; text-align: center; box-shadow: inset 0 0 0 1px var(--line); }
 .card.seen .poster img { filter: grayscale(1) brightness(.55); }
@@ -301,18 +305,24 @@ legend + * { clear: both; }
 @keyframes panel-back { to { transform: translateY(-460px); } }
 .panel-bg { position: absolute; inset: 0 0 auto; height: 460px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
 .panel-bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(26px) saturate(1.25) brightness(.7); transform: scale(1.2); }
-.panel-bg.still { height: 250px; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.panel-bg.still { height: 340px; -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
 .panel-bg.still img { filter: none; transform: none; }
 .panel-in { position: relative; }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; background: #0009; font-size: 14px; }
 .icon-btn:hover { background: #000c; }
 .panel .icon-btn { position: absolute; top: 18px; right: 18px; z-index: 3; }
-.panel .poster { width: 190px; margin-top: 64px; }
+.panel .poster { width: 180px; margin-top: 190px; }
+.panel .poster:not(.none) { box-shadow: 0 18px 60px #000; } /* .none has its frame there */
 .panel .title { font-size: 48px; line-height: .95; margin-top: 26px; }
 .panel .score { text-align: left; display: flex; align-items: flex-end; gap: 12px; margin-top: 20px; }
 .panel .score span { margin: 0; }
 .panel .desc { margin: 22px 0 0; font-size: 16px; line-height: 1.6; }
 .panel .actions { padding-top: 24px; }
+/* On a wide screen the panel has no left border: it is the page itself, and the picture melts into it. */
+@media (min-width: 1241px) {
+  .panel { background: none; }
+  .panel-back { -webkit-mask-image: linear-gradient(90deg, transparent, #000 110px); mask-image: linear-gradient(90deg, transparent, #000 110px); }
+}
 
 /* ---------- toast ---------- */
 .toast { position: fixed; left: 50%; bottom: 24px; z-index: 40; display: flex; gap: 16px; align-items: center; padding: 12px 18px; border-radius: 12px; background: var(--text); color: #15171b; font-size: 14px; transform: translate(-50%, 90px); visibility: hidden; transition: transform .28s var(--ease), visibility .28s; width: max-content; max-width: calc(100vw - 32px); }
@@ -324,10 +334,10 @@ legend + * { clear: both; }
 /* ---------- medium: the panel floats over the list ---------- */
 @media (max-width: 1240px) {
   .layout, .layout.has-panel { grid-template-columns: 290px minmax(0, 1fr); }
-  .panel { position: fixed; right: 0; z-index: 20; width: min(var(--panel-w), 90vw); transform: translateX(100%); box-shadow: -24px 0 60px #000a; }
+  .panel { position: fixed; right: 0; z-index: 20; width: min(var(--panel-w), 90vw); transform: translateX(100%); box-shadow: -40px 0 90px #000a; }
   .brand { font-size: 32px; }
   .title { font-size: 32px; }
-  .card { grid-template-columns: 108px minmax(0, 1fr) auto; column-gap: 20px; }
+  .card { grid-template-columns: 128px minmax(0, 1fr) auto; column-gap: 24px; }
 }
 
 /* ---------- phone ---------- */
@@ -366,7 +376,7 @@ legend + * { clear: both; }
   .gate-row .field { flex: 1 0 100%; }
   #gateForm .primary { width: 100%; }
 
-  .bar { padding: 12px 16px 10px; margin: 0 -16px; }
+  .bar { padding: 12px 16px; margin: 0 -16px; }
   .bar-row { flex-wrap: wrap; gap: 10px; }
   .count { font-size: 28px; }
   .open-filters { gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 10px; background: var(--raise-2); }
@@ -375,7 +385,7 @@ legend + * { clear: both; }
   .active { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
   .active > * { flex: none; }
 
-  .card { grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; grid-template-rows: none; padding: 14px; margin: 0 -14px; align-items: start; }
+  .card { grid-template-columns: 108px minmax(0, 1fr); column-gap: 16px; grid-template-rows: none; padding: 14px; margin: 0 -14px; align-items: start; }
   .card .title { font-size: 28px; }
   .orig { margin-top: 3px; }
   .facts { margin-top: 8px; font-size: 14px; }

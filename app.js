@@ -417,10 +417,14 @@ function renderYears() {
   });
 }
 
+// A second click on what is chosen takes it back: the year, the decade, either end of a period, or the first year of an unfinished period.
 function pickYear(y) {
-  if (yearMode === "range" && !periodStart) { periodStart = y; return renderYears(); }
-  if (yearMode === "range") [S.y1, S.y2] = [Math.min(periodStart, y), Math.max(periodStart, y)];
-  else [S.y1, S.y2] = yearMode === "decade" ? [y, y + 9] : [y, y];
+  const last = yearMode === "decade" ? y + 9 : y;
+  if (periodStart === y) { periodStart = null; return renderYears(); }
+  if (yearMode === "range" && !periodStart && y !== S.y1 && y !== S.y2) { periodStart = y; return renderYears(); }
+  if (periodStart) [S.y1, S.y2] = [Math.min(periodStart, y), Math.max(periodStart, y)];
+  else if (yearMode === "range" || (S.y1 === y && S.y2 === last)) S.y1 = S.y2 = null;
+  else [S.y1, S.y2] = [y, last];
   periodStart = null;
   renderYears();
   changed();
