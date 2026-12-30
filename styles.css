@@ -329,7 +329,7 @@ legend + * { clear: both; }
 .panel .score { text-align: left; display: flex; align-items: flex-end; gap: 12px; margin-top: 18px; }
 .panel .score span { margin: 0; }
 .panel .desc { margin: 20px 0 0; }
-.desc { font: 400 18px/1.6 var(--read); letter-spacing: .025em; } /* light letters on dark run together without the extra space */
+.desc { font: 400 19px/1.6 var(--read); letter-spacing: .025em; } /* light letters on dark run together without the extra space */
 .panel .actions { padding-top: 24px; }
 /* Both buttons and both links fit in one row. */
 .panel .mark { padding: 0 11px; }
