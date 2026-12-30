@@ -80,7 +80,7 @@ a { color: inherit; }
   transition: grid-template-columns .38s var(--ease);
 }
 .layout.has-panel { grid-template-columns: 316px minmax(0, 1fr) var(--panel-w); }
-.main { padding: 0 32px 64px; min-width: 0; }
+.main { padding: 0 48px 64px 32px; min-width: 0; transition: padding-right .38s var(--ease); } /* the right margin has room for .to-top */
 
 /* ---------- filters ---------- */
 .filters {
@@ -262,8 +262,8 @@ legend + * { clear: both; }
 
 .rest { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; margin: 10px 0 6px; color: var(--muted); font-size: 14px; }
 .rest .link-btn { color: var(--text); }
-/* Belongs to the list, so it moves aside together with it when the panel opens. Narrow on purpose: it has to fit into the 32 px margin of .main, or it covers the ratings. */
-.to-top { position: sticky; bottom: 24px; z-index: 4; display: grid; place-items: center; width: 26px; height: 64px; margin: -64px -29px 0 auto; border-radius: 13px; background: var(--raise-2); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 8px 28px #000a; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .2s, transform .2s var(--ease), visibility .2s, background .15s; }
+/* Belongs to the list, so it moves aside together with it when the panel opens. Narrow on purpose: it has to fit into the right margin of .main, or it covers the ratings. */
+.to-top { position: sticky; bottom: 24px; z-index: 4; display: grid; place-items: center; width: 26px; height: 64px; margin: -64px -40px 0 auto; border-radius: 13px; background: var(--raise-2); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 8px 28px #000a; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .2s, transform .2s var(--ease), visibility .2s, margin .38s var(--ease), background .15s; }
 .to-top.show { opacity: 1; visibility: visible; transform: none; }
 .to-top:hover { background: var(--line); }
 .to-top svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -336,6 +336,8 @@ legend + * { clear: both; }
 .panel .ext { padding: 6px 4px; }
 /* On a wide screen the panel has no left border: it is the page itself, and the picture melts into it. */
 @media (min-width: 1241px) {
+  .has-panel .main { padding-right: 32px; }
+  .has-panel .to-top { margin-right: -45px; } /* halfway between the ratings and the description */
   .panel { background: none; }
   .panel-back { -webkit-mask-image: linear-gradient(90deg, transparent, #000 110px); mask-image: linear-gradient(90deg, transparent, #000 110px); }
 }
