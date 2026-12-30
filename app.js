@@ -146,22 +146,35 @@ function copyable(f, key) {
   return `${esc(words.map((w) => `${w} `).join(""))}<span class="nowrap">${esc(last)}<button class="copy" data-copy="${key}" title="${label}" aria-label="${label}: ${esc(f[key])}"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-copy" d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3"/><path class="i-ok" d="M3 8.5l3.5 3.5L13 4.5"/></svg></button></span>`;
 }
 
+// A long word makes the name smaller instead of breaking in the middle. CSS needs the width of the longest part that
+// cannot be split, in font sizes. The widths belong to the font of names: with another font measure them anew.
+const LETTERS = new Map([[".,:;!-'ijlftIJ", .36], ["абеёотуьягзсэГСcrzsaegovyS0123456789?«»", .51], ["мфыИНПФЦАКОЧHNADGKOQUw", .72], ["жшщюЖМШЩЮmMW", .88]]
+  .flatMap(([letters, w]) => [...letters].map((c) => [c, w])));
+function fit(name) {
+  const words = name.split(" "), last = words.pop(); // the last word is glued to the copy button, even at a hyphen
+  const parts = [...words.flatMap((w) => w.split(/(?<=[-–—])/)), last];
+  const em = Math.max(...parts.map((w) => [...w].reduce((sum, c) => sum + (LETTERS.get(c) ?? .59), 0)));
+  return em > 5 ? ` style="--em:${em.toFixed(2)}"` : "";
+}
+
 const textHtml = (f) => `
-  <h2 class="title">${copyable(f, "ru")}</h2>
+  <h2 class="title"><span class="fit"${fit(f.ru)}>${copyable(f, "ru")}</span></h2>
   <button class="card-open" data-open aria-expanded="false" aria-label="Описание: ${esc(f.ru)}"></button>
   ${bodyHtml(f)}`;
+
+const DOT = "\u00A0· "; // a line may end with the dot, but never start with it
 
 // English title with a copy button, then the original one when it adds something new.
 function secondTitle(f) {
   const parts = [f.en !== f.ru && copyable(f, "en"), !f.en.startsWith(f.orig) && f.orig !== f.ru && esc(f.orig)].filter(Boolean);
-  return parts.length ? `<p class="orig">${parts.join(" · ")}</p>` : "";
+  return parts.length ? `<p class="orig">${parts.join(DOT)}</p>` : "";
 }
 
 const bodyHtml = (f) => `
   ${secondTitle(f)}${factsHtml(f)}`;
 
 const factsHtml = (f) => `
-  <p class="facts">${[years(f), f.countries.join(", "), duration(f.min)].filter(Boolean).map(esc).join(" · ")}</p>
+  <p class="facts">${[years(f), f.countries.join(", "), duration(f.min)].filter(Boolean).map(esc).join(DOT)}</p>
   <p class="genres">${f.genres.map((g) => esc(GENRES[g] ?? g)).join(", ")}</p>`;
 
 const actionsHtml = (f) => `
@@ -290,7 +303,7 @@ document.addEventListener("click", (e) => {
 /* ---------- film details ---------- */
 
 const phone = matchMedia("(max-width: 820px)");
-const floating = matchMedia("(min-width: 821px) and (max-width: 1359px)"); // the panel covers the list
+const floating = matchMedia("(min-width: 821px) and (max-width: 1365px)"); // the panel covers the list
 const filmById = (id) => films.get(id);
 
 function markOpen() {
@@ -343,7 +356,7 @@ function open(id) {
       </div>
       <div class="panel-scroll">
         <div class="panel-in" data-id="${esc(f.id)}">
-          <div class="panel-head"><h2 class="title${f.ru.length > 45 ? " long" : ""}">${esc(f.ru)}</h2></div>
+          <div class="panel-head"><h2 class="title${f.ru.length > 45 ? " long" : ""}"><span class="fit"${fit(f.ru)}>${esc(f.ru)}</span></h2></div>
           <div class="covered">${factsHtml(f)}${scoreHtml(f)}</div>
           <p class="desc"></p>
           ${actionsHtml(f)}
