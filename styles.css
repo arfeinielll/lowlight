@@ -335,7 +335,7 @@ legend + * { clear: both; }
 .panel .mark { padding: 0 11px; }
 .panel .ext { padding: 6px 4px; }
 /* On a wide screen the panel has no left border: it is the page itself, and the picture melts into it. */
-@media (min-width: 1241px) {
+@media (min-width: 1360px) {
   .has-panel .main { padding-right: 32px; }
   .has-panel .to-top { margin-right: -45px; } /* halfway between the ratings and the description */
   .panel { background: none; }
@@ -349,16 +349,30 @@ legend + * { clear: both; }
 
 .only-mobile { display: none; }
 
+/* ---------- small laptop: smaller cards, or long words in names break next to the panel ---------- */
+@media (max-width: 1439px) {
+  .title { font-size: calc(21px * var(--abc)); }
+  .card .score b { font-size: calc(40px * var(--num)); }
+  .card { grid-template-columns: 128px minmax(0, 1fr) auto; column-gap: 24px; }
+}
+
 /* ---------- medium: the panel floats over the list ---------- */
-@media (max-width: 1240px) {
+@media (max-width: 1359px) {
   .layout, .layout.has-panel { grid-template-columns: 290px minmax(0, 1fr); }
   .panel { position: fixed; right: 0; z-index: 20; width: min(var(--panel-w), 90vw); transform: translateX(100%); box-shadow: -40px 0 90px #000a; }
   .covered { display: block; }
   .sort button { padding: 0 9px; }
   .brand { font-size: 32px; }
-  .title { font-size: calc(21px * var(--abc)); }
-  .card .score b { font-size: calc(40px * var(--num)); }
-  .card { grid-template-columns: 128px minmax(0, 1fr) auto; column-gap: 24px; }
+}
+
+/* ---------- narrow window: the rating goes under the text, or names break in the middle of a word ---------- */
+@media (min-width: 821px) and (max-width: 959px) {
+  .card { grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  .card .poster { grid-row: 1 / span 3; }
+  .card .score { grid-column: 2; grid-row: 2; display: flex; align-items: baseline; gap: 10px; margin-top: 10px; text-align: left; }
+  .card .score b { font-size: calc(30px * var(--num)); }
+  .score span { margin: 0; }
+  .card .actions { grid-row: 3; padding-top: 12px; }
 }
 
 /* ---------- phone ---------- */

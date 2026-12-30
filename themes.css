@@ -39,7 +39,7 @@ html { background: rgb(var(--b)); }
 
 .panel { background: #0b1012; }
 /* On a wide screen the panel grows out of the smoke, without a left border. */
-@media (min-width: 1241px) {
+@media (min-width: 1360px) {
   .panel { background: linear-gradient(90deg, transparent, rgb(var(--b) / 0.60) 90px, rgb(var(--b) / 0.75)); }
 }
 .panel .title { text-shadow: 0 0 3px rgb(var(--b) / 0.70), 0 1px 18px rgb(var(--b) / 0.90); }

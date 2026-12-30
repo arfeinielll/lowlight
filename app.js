@@ -290,7 +290,7 @@ document.addEventListener("click", (e) => {
 /* ---------- film details ---------- */
 
 const phone = matchMedia("(max-width: 820px)");
-const floating = matchMedia("(min-width: 821px) and (max-width: 1240px)"); // the panel covers the list
+const floating = matchMedia("(min-width: 821px) and (max-width: 1359px)"); // the panel covers the list
 const filmById = (id) => films.get(id);
 
 function markOpen() {
