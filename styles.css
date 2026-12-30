@@ -11,9 +11,9 @@
   --out-bg: #43231e;
   --dim: #5c616b;
   --name: "Gloock", "Times New Roman", serif; /* the site name only */
-  --display: "Noto Serif Display", "Times New Roman", serif; /* film names and large digits, names 500, the rest 600, always condensed: only these cuts are loaded */
+  --display: "Noto Serif Display", "Times New Roman", serif; /* film names and large digits, always 600 condensed: only this cut is loaded */
   --read: "Source Serif 4", Georgia, serif; /* descriptions */
-  --body: "Golos Text", system-ui, sans-serif;
+  --body: "Jost", system-ui, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --panel-w: 440px;
   /* Large text is set by the height of its capitals and digits.
@@ -24,7 +24,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { background: var(--bg); scrollbar-color: var(--line) transparent; }
-body { margin: 0; color: var(--text); font: 400 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+body { margin: 0; color: var(--text); font: 400 15px/1.5 var(--body); font-size-adjust: .53; /* Jost has small letters: this sets their height. Any `font:` below switches it off */ -webkit-font-smoothing: antialiased; }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 a { color: inherit; }
@@ -229,7 +229,7 @@ legend + * { clear: both; }
 .card .poster { grid-row: 1 / span 2; }
 .card .score { grid-column: 3; grid-row: 1; }
 .card .actions { grid-column: 2 / -1; grid-row: 2; align-self: end; }
-.title { margin: 2px 0 0; font: 500 condensed calc(24px * var(--abc))/1.06 var(--display); text-wrap: balance; overflow-wrap: anywhere; }
+.title { margin: 2px 0 0; font: 600 condensed calc(24px * var(--abc))/1.06 var(--display); text-wrap: balance; overflow-wrap: anywhere; }
 .nowrap { white-space: nowrap; }
 .card-open { position: absolute; inset: 0; border-radius: 16px; }
 .card-open:focus-visible { outline-offset: -2px; }
