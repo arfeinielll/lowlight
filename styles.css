@@ -416,7 +416,7 @@ legend + * { clear: both; }
   .score span { margin: 0; }
   .more { display: grid; grid-column: 1 / -1; grid-row: 3; grid-template-rows: 0fr; transition: grid-template-rows .32s var(--ease); }
   .more > div { overflow: hidden; visibility: hidden; transition: visibility .32s; }
-  .more p { margin: 14px 0 0; }
+  .more p { margin: 14px 0 0; font-size: 17px; }
   .card.open .more { grid-template-rows: 1fr; }
   .card.open .more > div { visibility: visible; }
   .card .actions { grid-column: 1 / -1; grid-row: 4; padding-top: 14px; gap: 6px; }
