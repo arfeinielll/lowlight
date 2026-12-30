@@ -5,7 +5,6 @@
   --bg: rgb(var(--b)); --raise: #11171a; --raise-2: #1e2629; --line: #2b3538;
   --text: #ece7d8; --muted: #97a19f; --dim: #59656a;
   --in: #ecd9a4; --in-bg: #3a3320; --out: #e58a72; --out-bg: #40211a;
-  --serif: "Gloock", "Prata", "Times New Roman", serif; --abc: 1.23; --num: 1.304;
 }
 html { background: rgb(var(--b)); }
 /* A piece of the same smoke over the list. Its lower edge melts away, so cards dissolve under the top bar and no border is seen. */
@@ -15,7 +14,6 @@ html { background: rgb(var(--b)); }
 .layout { position: relative; }
 .bar { background: linear-gradient(rgb(var(--b) / 0.95) 60%, rgb(var(--b) / 0.00)); padding-bottom: 26px; }
 
-.count { font-family: var(--serif); font-weight: 400; line-height: 1.2; }
 .segment, .select, .field { background: #a9c0c014; }
 .segment button[aria-pressed="true"] { background: #dfe8e01f; }
 .menu .field, .menu .segment { background: rgb(var(--b)); }
@@ -23,8 +21,6 @@ html { background: rgb(var(--b)); }
 .token { background: #a9c0c01c; }
 .primary { background: var(--in); }
 
-.title, .empty h2, .gate h1 { font-family: var(--serif); font-weight: 400; line-height: 1.18; }
-.score b { font-family: var(--serif); font-weight: 400; line-height: .9; }
 .card .title, .card .score b, .card .info-text { text-shadow: 0 0 14px rgb(var(--b) / 0.80), 0 0 3px rgb(var(--b) / 0.60); }
 .card .title, .card .score b { color: var(--calm); transition: color .5s; }
 .card .facts, .card .orig, .card .genres, .card .score span { color: var(--calm-2); transition: color .5s; }
@@ -46,7 +42,7 @@ html { background: rgb(var(--b)); }
 @media (min-width: 1241px) {
   .panel { background: linear-gradient(90deg, transparent, rgb(var(--b) / 0.60) 90px, rgb(var(--b) / 0.75)); }
 }
-.panel .title { line-height: 1.1; text-shadow: 0 0 3px rgb(var(--b) / 0.70), 0 1px 18px rgb(var(--b) / 0.90); }
+.panel .title { text-shadow: 0 0 3px rgb(var(--b) / 0.70), 0 1px 18px rgb(var(--b) / 0.90); }
 
 @media (max-width: 820px) {
   .filters { background: rgb(var(--b)); }
@@ -61,33 +57,19 @@ html { background: rgb(var(--b)); }
 }
 @keyframes wake-text { 0%, 18% { color: var(--calm); } 42%, 62% { color: var(--hot); } 88%, 100% { color: var(--calm); } }
 
-/* Нити: cold silver, thin letters. */
+/* Нити: cold silver. */
 [data-theme="silk"] { --b: 6 7 8; --raise: #101114; --raise-2: #1d1f23; --line: #2b2d33; --text: #eceef2; --muted: #979ba5; --dim: #5b5f69;
-  --calm: #c3c7cf; --calm-2: #b2b7c0; --hot: #ffffff; --hot-2: #d3d7de; --halo: #c6d4ff2e; --in: #dfe4ee; --in-bg: #2b2f38; --serif: "Cormorant", "Times New Roman", serif; --abc: 1.587; --num: 1.538; }
-[data-theme="silk"] :is(.title, .empty h2, .gate h1) { font-weight: 500; line-height: 1.05; letter-spacing: -.005em; }
-[data-theme="silk"] .count { font-weight: 500; font-feature-settings: "lnum"; }
-[data-theme="silk"] .score b { font-weight: 400; font-feature-settings: "lnum"; letter-spacing: -.03em; }
-[data-theme="silk"] .panel .title { line-height: 1; }
+  --calm: #c3c7cf; --calm-2: #b2b7c0; --hot: #ffffff; --hot-2: #d3d7de; --halo: #c6d4ff2e; --in: #dfe4ee; --in-bg: #2b2f38; }
 
-/* Луч: warm light of a projector, letters of old film titles. */
+/* Луч: warm light of a projector. */
 [data-theme="beam"] { --b: 8 8 9; --raise: #131315; --raise-2: #212123; --line: #313033; --text: #f2ebdf; --muted: #a09a91; --dim: #625e59;
-  --calm: #cbc5ba; --calm-2: #b9b3a9; --hot: #fff4dd; --hot-2: #d8d1c4; --halo: #ffd99a33; --in: #f3c987; --in-bg: #3c2f1b; --serif: "Oranienbaum", "Times New Roman", serif; --abc: 1.414; --num: 1.37; }
-[data-theme="beam"] :is(.title, .empty h2, .gate h1) { line-height: 1.08; }
-[data-theme="beam"] .score b { line-height: .85; }
-[data-theme="beam"] .panel .title { line-height: 1.04; }
+  --calm: #cbc5ba; --calm-2: #b9b3a9; --hot: #fff4dd; --hot-2: #d8d1c4; --halo: #ffd99a33; --in: #f3c987; --in-bg: #3c2f1b; }
 
 /* Пепел: the grain, the blue grey and the paper white of the beetle. */
 [data-theme="ash"] { --b: 8 9 11; --raise: #111318; --raise-2: #1e2128; --line: #2c3038; --text: #edebe6; --muted: #969aa4; --dim: #5c616b;
-  --calm: #c9c8c4; --calm-2: #b3b6bd; --hot: #ffffff; --hot-2: #d6d6d4; --halo: #edebe61f; --in: #edebe6; --in-bg: #30343d; --serif: "Playfair Display", "Times New Roman", serif; --abc: 1.403; --num: 1.351; }
-[data-theme="ash"] :is(.title, .empty h2, .gate h1) { font-weight: 600; }
-[data-theme="ash"] .count { font-weight: 600; font-feature-settings: "lnum"; }
-[data-theme="ash"] .score b { font-weight: 700; font-feature-settings: "lnum"; letter-spacing: -.03em; }
+  --calm: #c9c8c4; --calm-2: #b3b6bd; --hot: #ffffff; --hot-2: #d6d6d4; --halo: #edebe61f; --in: #edebe6; --in-bg: #30343d; }
 [data-theme="ash"] .card :is(.title, .score b, .facts, .orig, .genres, .score span) { text-shadow: 0 0 6px rgb(var(--b)), 0 0 14px rgb(var(--b)); }
 
-/* Зарево: dark red from below, tall narrow letters. */
+/* Зарево: dark red from below. */
 [data-theme="glow"] { --b: 9 6 7; --raise: #171011; --raise-2: #261a1b; --line: #3a2829; --text: #f3e6e0; --muted: #a8968f; --dim: #6d5b57;
-  --calm: #d3c4bd; --calm-2: #bdaca5; --hot: #fff1e8; --hot-2: #dccbc3; --halo: #ff8a5c33; --in: #f0a070; --in-bg: #44231a; --out: #ff6f6f; --out-bg: #4a1518; --serif: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif; --abc: 1.515; --num: 1.493; }
-[data-theme="glow"] :is(.title, .empty h2, .gate h1) { font-weight: 600; line-height: 1; letter-spacing: .002em; }
-[data-theme="glow"] .count { font-weight: 600; }
-[data-theme="glow"] .score b { font-weight: 600; line-height: .8; letter-spacing: -.01em; }
-[data-theme="glow"] .panel .title { line-height: .95; }
+  --calm: #d3c4bd; --calm-2: #bdaca5; --hot: #fff1e8; --hot-2: #dccbc3; --halo: #ff8a5c33; --in: #f0a070; --in-bg: #44231a; --out: #ff6f6f; --out-bg: #4a1518; }

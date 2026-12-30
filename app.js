@@ -825,3 +825,6 @@ async function forgetKey() {
 }
 
 start();
+
+/* The description font is not on the page until a film is opened. Load it beforehand, or the first text blinks. */
+addEventListener("load", () => document.fonts.load('17px "Source Serif 4"', "Аa").catch(() => {}));
